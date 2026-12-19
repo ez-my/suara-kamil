@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ms">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin · Suara Kamil</title><link rel="icon" href="/crest-icon.png"><link rel="stylesheet" href="/admin.css"><script defer src="/admin.js"></script></head>
+<body>
+<header class="top"><div class="brand"><img src="/crest.webp" alt="" width="36" height="43"><div><strong>Suara Kamil</strong><span>Kamil Tersohor</span></div></div><nav><a href="/">Lihat galeri</a><a href="/signout-with-chatgpt?return_to=%2F" target="_top">Log keluar</a></nav></header>
+<main><section class="intro"><div><p class="kicker">Ruang terhad · Pentadbir</p><h1>Studio Suara Kamil</h1><p>Urus album, gambar sorotan dan takwim sekolah.</p></div><button class="primary" id="save" type="button" disabled>Simpan perubahan</button></section>
+<p id="status" role="status" aria-live="polite">Memuatkan kandungan…</p>
+<div class="tabs" role="group" aria-label="Bahagian admin"><button type="button" id="show-albums" aria-pressed="true">Album & sorotan</button><button type="button" id="show-events" aria-pressed="false">Kalendar</button></div>
+<section id="albums-pane" aria-label="Album dan sorotan" class="workspace" hidden>
+<aside><div class="pane-head"><h2>Album</h2><button id="add-album" type="button">+ Album</button></div><div id="album-list" class="list"></div></aside>
+<div id="album-empty" class="editor">Pilih album untuk mula mengedit.</div>
+<div id="album-editor" class="editor" hidden>
+<div class="pane-head"><h2>Butiran album</h2><button class="danger" type="button" id="del-album">Buang album</button></div>
+<label>Tajuk<input id="title" maxlength="120"></label>
+<div class="pair"><label>Tarikh paparan<input id="date" maxlength="32" placeholder="Contoh: 15 Jan 2027"></label><label>Lokasi<select id="scope"><option value="dalam">Dalam sekolah</option><option value="luar">Luar sekolah</option></select></label></div>
+<label>Ringkasan<textarea id="desc" rows="3" maxlength="550"></textarea></label>
+<div class="checks"><label><input id="featured" type="checkbox"> Letak di sorotan utama</label><label><input id="isDraft" type="checkbox"> Draf (sorok daripada galeri)</label></div>
+<section><div class="pane-head"><h3>Gambar</h3><label class="upload" for="photo">+ Muat naik JPEG</label><input id="photo" type="file" accept="image/jpeg" hidden></div>
+<p class="help">Gambar pertama jadi kulit album. Pilih JPEG maksimum 8 MB; muat naik hanya gambar yang diluluskan sekolah.</p><div id="photo-list"></div></section>
+</div></section>
+<section id="events-pane" aria-label="Acara dalam kalendar" class="editor" hidden>
+<div class="pane-head"><h2>Acara sekolah</h2><button type="button" id="add-event">+ Acara</button></div><p class="help">Pautkan album jika ada. Maklumat dalam draf album tidak akan dipaparkan melalui pautan acara.</p><div id="event-list"></div></section>
+</main></body></html>

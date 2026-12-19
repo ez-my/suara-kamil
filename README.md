@@ -1,12 +1,23 @@
 # Suara Kamil
 
-**Kamil Tersohor** · A mobile-first school activity gallery with event highlights, albums, photo sharing and a calendar.
+**Kamil Tersohor** · A mobile-first school gallery. Browse the fanned event deck by dragging left or right, open and share individual photos, or explore the school calendar.
 
-## Run the gallery locally
+## Preview the gallery locally
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000`. No install or build is needed for the gallery.
-The included photographs and events are illustrative demo content. Use only school-approved photos in a real release. Likes are stored on the viewing device.
+Open http://localhost:8000. The static preview does not provide admin authentication or shared persistence. The included photographs and events are fictional examples. Keep real school data and credentials out of Git; upload only school-approved photographs through a protected admin interface.
+
+## Admin and hosting
+
+```sh
+node build-worker.mjs
+```
+
+This writes the deployable Worker entry to `.output/index.mjs`. The production integration expects a trusted hosting gateway that sets validated `oai-authenticated-user-id` and `oai-authenticated-user-email` headers and strips client-supplied copies. **Do not deploy this Worker directly to a public endpoint that accepts those headers from callers.** Disable any alternate route around the trusted gateway. Do not replace server-side authorization with a client-side check.
+
+The Worker expects D1 binding `DB` (apply `0000_content.sql`), R2 binding `BUCKET`, and runtime secret `SUARA_ADMIN_EMAILS` (comma-separated administrator accounts). The hosting gateway handles ChatGPT sign-in and sign-out. Configuration values are intentionally not included here. Admin can edit albums and events, select featured albums, upload JPEG photos, and save drafts. Device-local likes are independent of admin data.
+
+GitHub is the source handoff, not an automatic production deployment connection.

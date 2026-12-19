@@ -30,7 +30,7 @@
 
 /* Illustrative school calendar. Replace with the school's approved schedule. */
 (()=>{
-const activities=[
+const activities=window.SUARA_DATA?.activities??[
  ['2026-12-05','Gotong-royong Komuniti','Luar sekolah','komuniti'],
  ['2026-12-08','Bengkel Robotik','Dalam sekolah','robotik'],
  ['2026-12-10','Pertandingan Debat Daerah','Luar sekolah','debat'],
@@ -60,8 +60,8 @@ function renderCal(focus){
  get('agenda-title').textContent=selected?'Acara · '+dateFmt.format(new Date(selected+'T00:00:00Z')):'Acara bulan ini';
  const events=selected?monthEvents.filter(e=>e[0]===selected):monthEvents;
  const agenda=get('cal-events');
- if(!events.length){agenda.innerHTML='<p class="cal-empty">'+(selected?'Tiada acara pada tarikh ini.':'Tiada acara contoh untuk bulan ini.')+'</p>';return}
- agenda.innerHTML=events.map(([k,t,l,id])=>'<article class="event-row"><div class="event-date">'+Number(k.slice(-2))+'<small>'+shortFmt.format(new Date(k+'T00:00:00Z'))+'</small></div><div><p><strong>'+t+'</strong></p><p class="event-detail">'+l+'</p>'+(id?'<button class="event-link" data-event="'+id+'" type="button">Lihat album</button>':'')+'</div></article>').join('');
+ if(!events.length){agenda.innerHTML='<p class="cal-empty">'+(selected?'Tiada acara pada tarikh ini.':'Tiada acara untuk bulan ini.')+'</p>';return}
+ agenda.innerHTML=events.map(([k,t,l,id])=>'<article class="event-row"><div class="event-date">'+Number(k.slice(-2))+'<small>'+shortFmt.format(new Date(k+'T00:00:00Z'))+'</small></div><div><p><strong>'+htmlText(t)+'</strong></p><p class="event-detail">'+htmlText(l)+'</p>'+(id?'<button class="event-link" data-event="'+id+'" type="button">Lihat album</button>':'')+'</div></article>').join('');
 }
 function shift(n){const d=date(year,month+n);year=d.getUTCFullYear();month=d.getUTCMonth();selected=null;renderCal()}
 get('cal-prev').onclick=()=>shift(-1);get('cal-next').onclick=()=>shift(1);

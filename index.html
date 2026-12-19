@@ -9,6 +9,8 @@
 @media(max-width:900px){.hero{min-height:385px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:610px){.shell{padding-inline:15px}.top .shell{min-height:64px}.brand{font-size:1.12rem}.demo{padding:5px 9px;font-size:.75rem}.hero{margin-top:14px;grid-template-columns:1fr;border-radius:14px;min-height:0}.heroCopy{padding:27px 21px 23px}.hero h1{margin:13px 0 14px;font-size:clamp(2.8rem,10vw,3.7rem)}.cta{margin-top:17px}.cover{min-height:220px}.coverNote{left:15px;bottom:13px}.gallery{padding-top:31px}.grid{grid-template-columns:1fr;gap:14px}.filters{gap:6px}.pill{padding-inline:11px}.desc{min-height:0}.head{margin-bottom:13px}.foot{margin-top:30px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 <link rel="stylesheet" href="kamil.css">
+<link rel="stylesheet" href="deck.css">
+<script>/*SUARA_STATE*/</script>
 <script defer src="spotlight.js"></script>
 <script defer src="gallery-tools.js"></script>
 <header class="top"><div class="shell">
@@ -17,26 +19,16 @@
 <main class="shell">
 <header class="intro"><h1>Momen murid. Cerita kita.</h1><p>Galeri aktiviti di dalam dan luar sekolah.</p></header>
 <section class="spotlight" aria-label="Sorotan acara" aria-roledescription="karusel">
-  <div class="stage" id="stage">
-    <div class="scene active" aria-hidden="true" style="--crop:52% center"><img src="relay.webp" alt="" fetchpriority="high"></div>
-    <div class="scene" aria-hidden="true" style="--crop:55% center"><img src="debate.webp" alt=""></div>
-    <div class="scene" aria-hidden="true" style="--crop:61% center"><img src="robot.webp" alt=""></div>
-    <span class="spot-tag">Sorotan acara</span>
-    <div class="slide-copy" id="slide-copy">
-      <p class="kicker" id="slide-kicker">Sukan · Dalam sekolah</p>
-      <h2 id="slide-title">Hari Sukan Sekolah</h2>
-      <p class="subline" id="slide-date">12 Dis 2026 · 2 gambar</p>
-      <button type="button" class="feature-open" id="feature-open" data-open="sukan">Lihat album</button>
-      <button type="button" class="feature-share" id="feature-share">Kongsi gambar</button>
-    </div>
+  <div class="deck-meta"><span class="spot-tag">Sorotan acara</span><span id="slide-count"></span></div>
+  <div class="stage" id="stage"><div class="deck-stack" id="deck-stack"></div></div>
+  <div class="slide-copy" id="slide-copy">
+    <div><p class="kicker" id="slide-kicker"></p><h2 id="slide-title"></h2><p class="subline" id="slide-date"></p></div>
+    <div class="deck-actions"><button type="button" class="feature-open" id="feature-open">Lihat album</button>
+    <button type="button" class="feature-share" id="feature-share">Kongsi gambar</button></div>
   </div>
   <div class="rail" aria-label="Kawalan sorotan">
     <button type="button" class="rail-btn" id="slide-prev" aria-label="Acara sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-    <div class="dots">
-      <button type="button" class="dot" data-slide="0" aria-current="true" aria-label="Hari Sukan Sekolah"></button>
-      <button type="button" class="dot" data-slide="1" aria-current="false" aria-label="Pertandingan Debat Daerah"></button>
-      <button type="button" class="dot" data-slide="2" aria-current="false" aria-label="Bengkel Robotik"></button>
-    </div>
+    <div class="dots" id="slide-dots"></div>
     <button type="button" class="rail-btn" id="slide-next" aria-label="Acara seterusnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
     <button type="button" class="rail-btn" id="slide-play" aria-label="Jeda putaran acara"><span aria-hidden="true">Ⅱ</span></button>
   </div>
@@ -46,14 +38,14 @@
 <div class="filters" role="group" aria-label="Tapis ikut lokasi"><button class="pill" type="button" data-filter="semua" aria-pressed="true">Semua</button><button class="pill" type="button" data-filter="dalam" aria-pressed="false">Dalam sekolah</button><button class="pill" type="button" data-filter="luar" aria-pressed="false">Luar sekolah</button></div>
 <div class="grid" id="feed"></div><noscript>Aktifkan JavaScript untuk meneroka album.</noscript></section>
 <section id="kalendar" class="calendar" aria-labelledby="calendar-title">
-<div class="head"><div><p class="eyebrow">Jadual Sekolah</p><h2 id="calendar-title">Kalendar acara</h2></div><span class="demo">Takwim contoh</span></div>
+<div class="head"><div><p class="eyebrow">Jadual Sekolah</p><h2 id="calendar-title">Kalendar acara</h2></div><span class="demo" id="demo-note">Ada kandungan contoh</span></div>
 <div class="calendar-panel"><div class="month-nav"><button class="iconBtn" id="cal-prev" type="button" aria-label="Bulan sebelumnya">‹</button><h3 id="cal-month" aria-live="polite"></h3><button class="iconBtn" id="cal-next" type="button" aria-label="Bulan seterusnya">›</button></div>
 <div class="month-actions"><button class="pill" type="button" id="cal-today">Hari ini</button><button class="pill" type="button" id="cal-all" aria-pressed="true">Semua acara bulan ini</button></div>
 <div class="weekdays" aria-hidden="true"><span>Isn</span><span>Sel</span><span>Rab</span><span>Kha</span><span>Jum</span><span>Sab</span><span>Ahd</span></div>
 <div class="month-grid" id="cal-days" role="group" aria-label="Pilih tarikh"></div>
 <div class="agenda"><h3 id="agenda-title"></h3><div id="cal-events" role="status" aria-live="polite"></div></div>
 </div></section>
-<footer class="foot"><strong>Suara Kamil · Kamil Tersohor</strong> · Album dan imej rekaan untuk pratonton. Tiada gambar atau rekod murid sebenar.</footer>
+<footer class="foot"><strong>Suara Kamil · Kamil Tersohor</strong><span id="demo-footer"> · Sebahagian kandungan adalah contoh.</span> <a id="admin-link" href="/admin">Admin</a></footer>
 </main>
 <dialog id="album" aria-labelledby="album-title"><div class="dialogHead"><h2 id="album-title"></h2><button class="iconBtn" id="close" aria-label="Tutup album" autofocus>✕</button></div><div class="albumView" id="albumView"><img id="photo" alt=""></div><div class="albumFoot"><button class="iconBtn" id="prev" aria-label="Gambar sebelumnya">‹</button><div class="album-mid"><span id="page" aria-live="polite"></span><button class="action share-photo" id="share-current" type="button">Kongsi gambar</button></div><button class="iconBtn" id="next" aria-label="Gambar seterusnya">›</button></div></dialog>
 <dialog id="share-sheet" aria-labelledby="share-title">
@@ -66,7 +58,7 @@
  </div>
 </dialog>
 <script>
-const albums=[
+const albums=window.SUARA_DATA?.albums??[
  {id:'sukan',scope:'dalam',date:'12 Dis 2026',title:'Hari Sukan Sekolah',desc:'Sorakan dari tepi trek mengiringi pelari hingga garisan penamat.',pics:[['relay','Murid bertukar baton dalam acara lari berganti-ganti'],['water','Seorang rakan menawarkan air selepas perlumbaan']]},
  {id:'debat',scope:'luar',date:'10 Dis 2026',title:'Pertandingan Debat Daerah',desc:'Daripada latihan di sekolah ke pentas pertandingan daerah.',pics:[['debate','Murid berhijab menyampaikan hujah di podium'],['team','Pasukan debat menyemak nota bersama']]},
  {id:'robotik',scope:'dalam',date:'8 Dis 2026',title:'Bengkel Robotik',desc:'Murid menguji robot beroda pertama mereka, satu pelarasan pada satu masa.',pics:[['robot','Murid menguji robot kecil di atas meja makmal']]},
@@ -76,7 +68,8 @@ const shareMark='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke=
 const heart='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 20-8-8a4.6 4.6 0 0 1 6.5-6.5L12 7l1.5-1.5A4.6 4.6 0 0 1 20 12z"/></svg>';
 const get=x=>document.getElementById(x), feed=get('feed'), dialog=get('album');let filter='semua', active=null,index=0,touch=null,opener=null;let likes=new Set();
 try{likes=new Set(JSON.parse(localStorage.getItem('sk-likes')||'[]'))}catch{}
-function render(){const rows=albums.filter(a=>filter==='semua'||a.scope===filter);get('count').textContent=rows.length+' album';feed.innerHTML=rows.map(a=>'<article class="card"><button type="button" class="pic" data-open="'+a.id+'" aria-label="Buka album '+a.title+'"><img src="'+a.pics[0][0]+'.webp" alt="'+a.pics[0][1]+'" loading="lazy"><span class="num">'+a.pics.length+' gambar</span></button><div class="cardBody"><p class="meta"><span class="category '+a.scope+'">'+(a.scope==='dalam'?'Dalam sekolah':'Luar sekolah')+'</span> <span>'+a.date+'</span></p><h3>'+a.title+'</h3><p class="desc">'+a.desc+'</p><div class="actions"><button class="action" type="button" data-like="'+a.id+'" aria-label="Suka: '+a.title+'" aria-pressed="'+likes.has(a.id)+'">'+heart+' Suka</button><button class="action" type="button" data-share="'+a.id+'" aria-label="Kongsi gambar muka depan: '+a.title+'">'+shareMark+' Kongsi</button><button class="action" type="button" data-open="'+a.id+'" aria-label="Lihat album '+a.title+'">Lihat album</button></div></div></article>').join('')}
+function htmlText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){const rows=albums.filter(a=>filter==='semua'||a.scope===filter);get('count').textContent=rows.length+' album';feed.innerHTML=rows.map(raw=>{const a={...raw,title:htmlText(raw.title),date:htmlText(raw.date),desc:htmlText(raw.desc),pics:raw.pics.map(([key,alt])=>[key,htmlText(alt)])};return '<article class="card"><button type="button" class="pic" data-open="'+a.id+'" aria-label="Buka album '+a.title+'"><img src="'+a.pics[0][0]+'.webp" alt="'+a.pics[0][1]+'" loading="lazy"><span class="num">'+a.pics.length+' gambar</span></button><div class="cardBody"><p class="meta"><span class="category '+a.scope+'">'+(a.scope==='dalam'?'Dalam sekolah':'Luar sekolah')+'</span> <span>'+a.date+'</span></p><h3>'+a.title+'</h3><p class="desc">'+a.desc+'</p><div class="actions"><button class="action" type="button" data-like="'+a.id+'" aria-label="Suka: '+a.title+'" aria-pressed="'+likes.has(a.id)+'">'+heart+' Suka</button><button class="action" type="button" data-share="'+a.id+'" aria-label="Kongsi gambar muka depan: '+a.title+'">'+shareMark+' Kongsi</button><button class="action" type="button" data-open="'+a.id+'" aria-label="Lihat album '+a.title+'">Lihat album</button></div></div></article>'}).join('')}
 function show(){const pic=active.pics[index];get('photo').src=pic[0]+'.webp';get('photo').alt=pic[1];get('page').textContent='Gambar '+(index+1)+' / '+active.pics.length;get('prev').hidden=get('next').hidden=active.pics.length===1;}
 function turn(n){if(!active||active.pics.length===1)return;index=(index+n+active.pics.length)%active.pics.length;show();}
 document.querySelector('.filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render()});
@@ -88,6 +81,7 @@ dialog.addEventListener('close',()=>opener?.focus());
 dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}});
 get('albumView').addEventListener('touchstart',e=>{touch=[e.changedTouches[0].clientX,e.changedTouches[0].clientY]},{passive:true});
 get('albumView').addEventListener('touchend',e=>{if(!touch)return;const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)turn(dx<0?1:-1);touch=null},{passive:true});
+if(window.SUARA_DATA?.isDemo===false){get("demo-note").hidden=true;get("demo-footer").hidden=true}
 render();
 </script>
 </html>

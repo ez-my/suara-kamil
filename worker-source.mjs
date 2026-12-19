@@ -1,0 +1,89 @@
+import {assets,defaults} from './embedded.mjs';
+const media=/^\/media\/([a-f0-9-]{36})\.(jpg|webp)$/;
+const escape=s=>JSON.stringify(s).replaceAll('<','\\u003c');
+const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
+const type={'html':'text/html; charset=utf-8','js':'text/javascript; charset=utf-8','css':'text/css; charset=utf-8','png':'image/png','jpg':'image/jpeg','webp':'image/webp','svg':'image/svg+xml'};
+const maxPhoto=8*1024*1024;
+const hasAdmin=(request,env)=>{
+ const email=request.headers.get('oai-authenticated-user-email')?.trim().toLowerCase();
+ return !!(request.headers.get('oai-authenticated-user-id')&&email&&String(env.SUARA_ADMIN_EMAILS??'').toLowerCase().split(',').map(v=>v.trim()).filter(Boolean).includes(email));
+};
+const validDate=s=>/^20\d{2}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
+const limited=(x,n)=>typeof x==='string'&&x.trim().length>0&&x.length<=n;
+const demoKeys=new Set(defaults.albums.flatMap(a=>a.pics.map(p=>p[0])));
+const validPhoto=x=>demoKeys.has(x)||/^\/media\/[a-f0-9-]{36}$/.test(x);
+function cleanContent(v){
+ if(!v||!Array.isArray(v.albums)||!Array.isArray(v.activities)||v.albums.length>150||v.activities.length>500)throw Error('Too many records or invalid content.');
+ const ids=new Set();
+ const albums=v.albums.map(a=>{
+  if(!a||!limited(a.id,60)||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(a.id)||ids.has(a.id)||!['dalam','luar'].includes(a.scope)||!limited(a.title,120)||!limited(a.date,32)||typeof a.desc!=='string'||a.desc.length>550||!Array.isArray(a.pics)||!a.pics.length||a.pics.length>16)throw Error('Check the album title, date and photos.');
+  ids.add(a.id);
+  const pics=a.pics.map(p=>{if(!Array.isArray(p)||!validPhoto(p[0])||!limited(p[1],160))throw Error('A photo and description are required.');return[p[0],p[1].trim()]});
+  return {id:a.id,scope:a.scope,date:a.date.trim(),title:a.title.trim(),desc:a.desc.trim(),pics,featured:a.featured===true,isDraft:a.isDraft===true};
+ });
+ const activities=v.activities.map(e=>{
+  if(!Array.isArray(e)||!validDate(e[0])||!limited(e[1],120)||!['Dalam sekolah','Luar sekolah'].includes(e[2])||(e[3]&&!ids.has(e[3])))throw Error('Check the dates, locations and album links.');
+  return [e[0],e[1].trim(),e[2],e[3]||''];
+ }).sort((a,b)=>a[0].localeCompare(b[0]));
+ return {albums,activities};
+}
+async function read(env){
+ const row=await env.DB.prepare('SELECT revision, body FROM site_content WHERE id=1').first();
+ return row?{revision:row.revision,...JSON.parse(row.body)}:{revision:0,...defaults};
+}
+function publicView(state){
+ const albums=state.albums.filter(a=>!a.isDraft);
+ const ids=new Set(albums.map(a=>a.id));
+ return {albums,activities:state.activities.map(([date,title,where,id])=>[date,title,where,ids.has(id)?id:'']),isDemo:state.revision===0||albums.some(a=>a.pics.some(p=>demoKeys.has(p[0])))||state.activities.some(e=>defaults.activities.some(d=>d[0]===e[0]&&d[1]===e[1]))};
+}
+const asset=(path,markup='')=>{
+ const data=assets[path];
+ if(!data)return new Response('Not found',{status:404});
+ const ext=path.split('.').at(-1), bytes=ext==='html'?data.replace('/*SUARA_STATE*/',()=>markup||'null'):ext==='js'||ext==='css'||ext==='svg'?data:Uint8Array.from(atob(data), c=>c.charCodeAt(0));
+ return new Response(bytes,{headers:{'content-type':type[ext],'cache-control':ext==='html'?'no-store':'public, max-age=3600','x-content-type-options':'nosniff','referrer-policy':'same-origin'}});
+};
+export default {async fetch(request,env){
+ const u=new URL(request.url), path=u.pathname, method=request.method;
+ const adminPath=path==='/admin'||path==='/admin/'||path.startsWith('/admin/')||path.startsWith('/api/admin/');
+ try{
+  if(adminPath){
+   if(!request.headers.get('oai-authenticated-user-id')){
+    if(path==='/admin'||path==='/admin/')return Response.redirect(new URL('/signin-with-chatgpt?return_to=%2Fadmin',u.origin),302);
+    return json({error:'Sign in required.'},401);
+   }
+   if(!hasAdmin(request,env))return json({error:'School administrator access required.'},403);
+   if(method!=='GET'&&request.headers.get('origin')!==u.origin)return json({error:'Origin not allowed.'},403);
+   if(method==='GET'&&(path==='/admin'||path==='/admin/'))return asset('/admin.html');
+   if(method==='GET'&&path==='/api/admin/content')return json(await read(env));
+   if(method==='PUT'&&path==='/api/admin/content'){
+    const v=await request.json();if(!Number.isSafeInteger(v?.revision)||v.revision<0)return json({error:'Invalid revision.'},400);
+    let body;try{body=JSON.stringify(cleanContent(v))}catch(err){return json({error:err.message},400)}
+    if(body.length>700000)return json({error:'Content is too large.'},413);
+    const d=await env.DB.prepare('INSERT INTO site_content (id,revision,body) SELECT 1,1,? WHERE ?=0 OR EXISTS(SELECT 1 FROM site_content WHERE id=1) ON CONFLICT(id) DO UPDATE SET revision=site_content.revision+1,body=excluded.body WHERE site_content.revision=?').bind(body,v.revision,v.revision).run();
+    if(d.meta.changes!==1)return json({error:'Another edit was saved. Reload before saving again.'},409);
+    return json({revision:v.revision+1});
+   }
+   if(method==='POST'&&path==='/api/admin/photo'){
+    if(request.headers.get('content-type')!=='image/jpeg'||!request.body)return json({error:'Choose a JPEG photo.'},415);
+    const reader=request.body.getReader(), chunks=[];let size=0;
+    for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>maxPhoto){await reader.cancel();return json({error:'Maximum 8 MB per photo.'},413)}chunks.push(value)}
+    const photo=new Uint8Array(size);let n=0;for(const chunk of chunks){photo.set(chunk,n);n+=chunk.length}
+    if(size<4||photo[0]!==255||photo[1]!==216||photo[2]!==255||photo[size-2]!==255||photo[size-1]!==217)return json({error:'Invalid JPEG photo.'},415);
+    const id=crypto.randomUUID();await env.BUCKET.put(id,photo,{httpMetadata:{contentType:'image/jpeg'}});
+    return json({key:'/media/'+id},201);
+   }
+   return json({error:'Not found.'},404);
+  }
+  if(method!=='GET')return json({error:'Method not allowed.'},405);
+  const m=path.match(media);
+  if(m){
+   const state=await read(env), key='/media/'+m[1];
+   if(!hasAdmin(request,env)&&!publicView(state).albums.some(a=>a.pics.some(p=>p[0]===key)))return json({error:'Not found.'},404);
+   const object=await env.BUCKET.get(m[1]);if(!object)return json({error:'Not found.'},404);
+   return new Response(object.body,{headers:{'content-type':'image/jpeg','x-content-type-options':'nosniff','cache-control':'private, no-store'}});
+  }
+  if(path==='/admin.html')return json({error:'Not found.'},404);
+  if(path==='/'||path==='/index.html')return asset('/index.html','window.SUARA_DATA='+escape(publicView(await read(env)))+';');
+  return asset(path);
+ }catch(error){console.error(error);return json({error:'Service unavailable.'},503)}
+}};

@@ -19,7 +19,6 @@
    }).catch(()=>{});
  }
  get('share-close').onclick=()=>sheet.close();sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.close()});sheet.addEventListener('close',()=>focusBack?.focus());
- get('feature-share').onclick=e=>{const b=get('feature-open');sharePhoto(albums.find(a=>a.id===b.dataset.open),0,e.currentTarget)};
  get('share-current').onclick=e=>sharePhoto(active,index,e.currentTarget);
  feed.addEventListener('click',e=>{const b=e.target.closest('[data-share]');if(b)sharePhoto(albums.find(a=>a.id===b.dataset.share),0,b)});
  get('share-copy').onclick=async()=>{try{await navigator.clipboard.writeText(shareURL);get('share-feedback').textContent='Pautan gambar disalin.'}catch{get('share-feedback').textContent='Salin pautan ini: '+shareURL}};

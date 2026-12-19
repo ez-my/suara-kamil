@@ -21,3 +21,10 @@
 .gallery .card .cardBody{padding:clamp(9px,2vw,17px)}.gallery .actions{flex-wrap:wrap}.gallery .actions .action{min-height:42px;}
 @media(max-width:520px){.gallery .card{grid-column:span 6}.gallery .card:nth-child(4n+1),.gallery .card:nth-child(4n){grid-column:1/-1}.gallery .card:not(:nth-child(4n+1),:nth-child(4n)) .actions .action:last-child{display:none}.gallery .card .cardBody .desc{display:none}.gallery .card:nth-child(4n+1) .pic{aspect-ratio:1.75}.gallery .card h3{font-size:1rem}.deck-card{width:46%}}
 @media(prefers-reduced-motion:reduce){.deck-card{transition:none}}
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.spotlight.photo-only{margin-top:clamp(12px,3vw,28px);padding:clamp(7px,2vw,20px) clamp(8px,3vw,28px)}
+.spotlight.photo-only .stage{height:clamp(235px,48vw,490px)}
+.spotlight.photo-only .rail{border:0;padding:0 0 2px;min-height:0}
+.spotlight.photo-only .dots{gap:4px}
+.spotlight.photo-only .dot{min-height:34px}

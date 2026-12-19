@@ -28,3 +28,12 @@
 .spotlight.photo-only .rail{border:0;padding:0 0 2px;min-height:0}
 .spotlight.photo-only .dots{gap:4px}
 .spotlight.photo-only .dot{min-height:34px}
+
+/* The centre photo fills the spotlight; the edges of neighbouring cards invite a swipe. */
+.spotlight.photo-only .stage{height:clamp(310px,56vw,560px)}
+.spotlight.photo-only .deck-card{width:clamp(180px,47%,435px);height:89%;max-height:488px}
+@media(max-width:620px){
+  .spotlight.photo-only{padding:5px 5px 7px}
+  .spotlight.photo-only .stage{height:clamp(290px,85vw,435px)}
+  .spotlight.photo-only .deck-card{width:67%;height:88%}
+}

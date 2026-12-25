@@ -17,23 +17,23 @@
 .spotlight .dots{flex:0 1 auto;flex-wrap:wrap;max-width:65%;}.foot a{color:inherit;text-underline-offset:3px}
 .gallery .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:start;gap:clamp(9px,2vw,20px)}
 .gallery .card{grid-column:span 5;min-width:0}.gallery .card:nth-child(4n+1),.gallery .card:nth-child(4n){grid-column:span 7}
-.gallery .card .pic{width:100%;aspect-ratio:1.32}.gallery .card:nth-child(4n+1) .pic,.gallery .card:nth-child(4n) .pic{aspect-ratio:1.58}
+.gallery .pic img{object-position:center 30%}
 .gallery .card .cardBody{padding:clamp(9px,2vw,17px)}.gallery .actions{flex-wrap:wrap}.gallery .actions .action{min-height:42px;}
-@media(max-width:520px){.gallery .card{grid-column:span 6}.gallery .card:nth-child(4n+1),.gallery .card:nth-child(4n){grid-column:1/-1}.gallery .card:not(:nth-child(4n+1),:nth-child(4n)) .actions .action:last-child{display:none}.gallery .card .cardBody .desc{display:none}.gallery .card:nth-child(4n+1) .pic{aspect-ratio:1.75}.gallery .card h3{font-size:1rem}.deck-card{width:46%}}
+@media(max-width:520px){.gallery .card{grid-column:span 6}.gallery .card:nth-child(4n+1),.gallery .card:nth-child(4n){grid-column:1/-1}.gallery .card:not(:nth-child(4n+1),:nth-child(4n)) .actions .action:last-child{display:none}.gallery .card .cardBody .desc{display:none}.gallery .card h3{font-size:1rem}.deck-card{width:46%}}
 @media(prefers-reduced-motion:reduce){.deck-card{transition:none}}
 
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .spotlight.photo-only{margin-top:clamp(12px,3vw,28px);padding:clamp(7px,2vw,20px) clamp(8px,3vw,28px)}
-.spotlight.photo-only .stage{height:clamp(235px,48vw,490px)}
 .spotlight.photo-only .rail{border:0;padding:0 0 2px;min-height:0}
 .spotlight.photo-only .dots{gap:4px}
 .spotlight.photo-only .dot{min-height:34px}
 
-/* The centre photo fills the spotlight; the edges of neighbouring cards invite a swipe. */
-.spotlight.photo-only .stage{height:clamp(310px,56vw,560px)}
-.spotlight.photo-only .deck-card{width:clamp(180px,47%,435px);height:89%;max-height:488px}
+/* Each card takes the shape of its photo (--ratio, set in spotlight.js) and fits inside a fixed stage. */
+.spotlight.photo-only .stage{--fit:min(400px,46vw);height:calc(var(--fit) + 48px)}
+.spotlight.photo-only .deck-card{width:min(84%,calc(var(--fit) * var(--ratio,1.5)));height:auto;max-height:none;aspect-ratio:var(--ratio,1.5)}
+.spotlight.photo-only .deck-card:not(.front){transform:translate(calc(var(--offset) * 11%),0) rotate(calc(var(--offset) * 6deg)) scale(calc(1 - abs(var(--offset)) * .08))}
 @media(max-width:620px){
   .spotlight.photo-only{padding:5px 5px 7px}
-  .spotlight.photo-only .stage{height:clamp(290px,85vw,435px)}
-  .spotlight.photo-only .deck-card{width:67%;height:88%}
+  .spotlight.photo-only .stage{--fit:58vw;height:calc(var(--fit) + 26px)}
+  .spotlight.photo-only .deck-card{width:min(90%,calc(var(--fit) * var(--ratio,1.5)))}
 }

@@ -25,7 +25,7 @@ function renderAlbums(){
 function renderPhotos(a){
  const out=$('photo-list');out.replaceChildren();
  a.pics.forEach((p,i)=>{
-  const row=nodes('div');row.className='photo-row';const img=nodes('img');img.src=p[0].startsWith('/')?p[0]+'.jpg':'/'+p[0]+'.jpg';img.alt='';
+  const row=nodes('div');row.className='photo-row';const img=nodes('img');img.src=p[0].startsWith('/')?p[0]+'-thumb.jpg':'/'+p[0]+'.jpg';img.alt='';
   const alt=nodes('input');alt.maxLength=160;alt.value=p[1];alt.setAttribute('aria-label','Penerangan gambar '+(i+1));alt.oninput=()=>{p[1]=alt.value;changed()};
   const actions=nodes('div');
   if(i>0)actions.append(makeBtn('Jadikan kulit',()=>{a.pics.unshift(...a.pics.splice(i,1));changed();renderPhotos(a)}));
@@ -62,6 +62,13 @@ $('del-album').onclick=()=>{const a=album();if(!a||!confirm('Buang album ini dar
  data.albums=data.albums.filter(x=>x.id!==a.id);data.activities.forEach(e=>{if(e[3]===a.id)e[3]=''});selected=data.albums[0]?.id;changed();renderAlbums()};
 $('add-event').onclick=()=>{data.activities.unshift(['','','Dalam sekolah','']);changed();renderEvents();$('event-list').querySelector('input')?.focus()};
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}});
+function jpeg(bmp,longest,quality){
+ const scale=Math.min(1,longest/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(bmp.width*scale));c.height=Math.max(1,Math.round(bmp.height*scale));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+ return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Gambar tidak dapat diproses.')),'image/jpeg',quality));
+}
+const send=(path,body)=>api(path,{method:'POST',headers:{'Content-Type':'image/jpeg'},body});
+$('add-photo').onclick=()=>$('photo').click();
 $('photo').onchange=async e=>{
  const input=e.target,file=input.files[0],a=album();input.value='';
  if(!file||!a)return;
@@ -70,10 +77,9 @@ $('photo').onchange=async e=>{
  uploads++;toggleBusy(busy);status('Memuat naik gambar…');
  try{
   const bmp=await createImageBitmap(file);try{
-   const scale=Math.min(1,1800/Math.max(bmp.width,bmp.height));
-   const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*scale));c.height=Math.max(1,Math.round(bmp.height*scale));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
-   const blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.88));if(!blob)throw Error('Gambar tidak dapat diproses.');
-   const result=await api('/api/admin/photo',{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});
+   const result=await send('/api/admin/photo',await jpeg(bmp,1800,.88));
+   /* The gallery falls back to the full image if the thumbnail is missing. */
+   try{await send('/api/admin/photo/'+result.key.split('/').at(-1)+'/thumb',await jpeg(bmp,960,.8))}catch(e){console.warn(e)}
    if(data.albums.includes(a)){a.pics.push([result.key,'']);changed();if(a===album())renderPhotos(a);status('Gambar ditambah. Isi penerangan dan simpan perubahan.')}
   }finally{bmp.close()}
  }catch(e){status(e.message,true)}finally{uploads--;toggleBusy(busy)}
@@ -83,7 +89,7 @@ save.onclick=async()=>{
  const g=generation;toggleBusy(true);status('Menyimpan perubahan…');
  try{
   const r=await api('/api/admin/content',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-  data.revision=r.revision;if(g===generation){dirty=false;status('Perubahan disimpan. Lihat galeri untuk semak.')}else status('Perubahan terdahulu disimpan. Ada suntingan baharu yang belum disimpan.');
+  data.revision=r.revision;if(g===generation){dirty=false;const n=data.activities.filter(e=>!e[0]||!e[1].trim()).length;status('Perubahan disimpan. '+(n?n+' acara belum lengkap, jadi belum dipaparkan di kalendar.':'Lihat galeri untuk semak.'))}else status('Perubahan terdahulu disimpan. Ada suntingan baharu yang belum disimpan.');
  }catch(e){status(e.message,true)}finally{toggleBusy(false)}
 };
 (async()=>{try{data=await api('/api/admin/content');selected=data.albums[0]?.id;tab(false);status(data.revision?'Sedia untuk disunting.':'Kandungan contoh. Semak sebelum menggantikannya.')}catch(e){status(e.message,true)}})();

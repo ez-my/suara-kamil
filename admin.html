@@ -13,11 +13,11 @@
 <div id="album-editor" class="editor" hidden>
 <div class="pane-head"><h2>Butiran album</h2><button class="danger" type="button" id="del-album">Buang album</button></div>
 <label>Tajuk<input id="title" maxlength="120"></label>
-<div class="pair"><label>Tarikh paparan<input id="date" maxlength="32" placeholder="Contoh: 15 Jan 2027"></label><label>Lokasi<select id="scope"><option value="dalam">Dalam sekolah</option><option value="luar">Luar sekolah</option></select></label></div>
+<div class="pair"><label>Tarikh<input id="date" type="date" min="2000-01-01" max="2099-12-31"><small id="date-old" class="help" hidden></small></label><label>Lokasi<select id="scope"><option value="dalam">Dalam sekolah</option><option value="luar">Luar sekolah</option></select></label></div>
 <label>Ringkasan<textarea id="desc" rows="3" maxlength="550"></textarea></label>
 <div class="checks"><label><input id="featured" type="checkbox"> Letak di sorotan utama</label><label><input id="isDraft" type="checkbox"> Draf (sorok daripada galeri)</label></div>
-<section><div class="pane-head"><h3>Gambar</h3><button type="button" id="add-photo">+ Muat naik JPEG</button><input id="photo" type="file" accept="image/jpeg" hidden></div>
-<p class="help">Gambar pertama jadi kulit album. Setiap gambar perlu penerangan sebelum album diterbitkan. Pilih JPEG maksimum 8 MB; muat naik hanya gambar yang diluluskan sekolah.</p><div id="photo-list"></div></section>
+<section><div class="pane-head"><h3>Gambar</h3><button type="button" id="add-photo">+ Muat naik JPEG</button><input id="photo" type="file" accept="image/jpeg" multiple hidden></div>
+<p class="help">Gambar pertama jadi kulit album. Setiap gambar perlu penerangan sebelum album diterbitkan. Pilih satu atau beberapa JPEG, maksimum 8 MB setiap satu; muat naik hanya gambar yang diluluskan sekolah.</p><div id="photo-list"></div></section>
 </div></section>
 <section id="events-pane" aria-label="Acara dalam kalendar" class="editor" hidden>
 <div class="pane-head"><h2>Acara sekolah</h2><button type="button" id="add-event">+ Acara</button></div><p class="help">Acara tanpa tarikh atau tajuk boleh disimpan, tetapi tidak dipaparkan di kalendar. Pautkan album jika ada. Maklumat dalam draf album tidak akan dipaparkan melalui pautan acara.</p><div id="event-list"></div></section>

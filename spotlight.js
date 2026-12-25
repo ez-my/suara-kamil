@@ -1,6 +1,6 @@
 (()=>{
   const section=document.querySelector('.spotlight'),stage=get('stage'),stack=get('deck-stack'),dots=get('slide-dots');
-  const hasLive=!!window.SUARA_DATA, featured=hasLive?albums.filter(a=>a.featured):albums.slice(0,3);
+  const featured=albums.filter(a=>a.featured);
   const picks=featured.length?featured:albums.slice(0,4);
   if(!picks.length){section.hidden=true;return}
   let index=0, drag=null,skipClick=false;

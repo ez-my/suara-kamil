@@ -20,6 +20,8 @@ function renderAlbums(){
  const a=album();$('album-empty').hidden=!!a;$('album-editor').hidden=!a;if(!a)return;
  for(const key of ['title','date','scope','desc']){$(key).value=a[key];$(key).oninput=e=>{a[key]=e.target.value;changed();if(key==='title')albumList()}}
  for(const key of ['featured','isDraft']){$(key).checked=a[key]===true;$(key).onchange=e=>{a[key]=e.target.checked;changed();albumList()}}
+ /* Older albums may hold free text that cannot be read as a date. */
+ const old=a.date&&!$('date').value;$('date-old').hidden=!old;$('date-old').textContent=old?'Tarikh asal: '+a.date+'. Pilih tarikh untuk menggantikannya.':'';
  renderPhotos(a);
 }
 function renderPhotos(a){
@@ -69,20 +71,28 @@ function jpeg(bmp,longest,quality){
 }
 const send=(path,body)=>api(path,{method:'POST',headers:{'Content-Type':'image/jpeg'},body});
 $('add-photo').onclick=()=>$('photo').click();
-$('photo').onchange=async e=>{
- const input=e.target,file=input.files[0],a=album();input.value='';
- if(!file||!a)return;
- if(file.type!=='image/jpeg'||file.size>8*1024*1024){status('Sila pilih JPEG tidak melebihi 8 MB.',true);return}
- if(a.pics.length>=16){status('Maksimum 16 gambar dalam satu album.',true);return}
- uploads++;toggleBusy(busy);status('Memuat naik gambar…');
+async function uploadPhoto(a,file){
+ if(file.type!=='image/jpeg'||file.size>8*1024*1024)throw Error('perlu JPEG tidak melebihi 8 MB.');
+ if(a.pics.length>=16)throw Error('album sudah ada 16 gambar.');
+ const bmp=await createImageBitmap(file).catch(()=>{throw Error('gambar tidak dapat dibaca.')});
  try{
-  const bmp=await createImageBitmap(file);try{
-   const result=await send('/api/admin/photo',await jpeg(bmp,1800,.88));
-   /* The gallery falls back to the full image if the thumbnail is missing. */
-   try{await send('/api/admin/photo/'+result.key.split('/').at(-1)+'/thumb',await jpeg(bmp,960,.8))}catch(e){console.warn(e)}
-   if(data.albums.includes(a)){a.pics.push([result.key,'']);changed();if(a===album())renderPhotos(a);status('Gambar ditambah. Isi penerangan dan simpan perubahan.')}
-  }finally{bmp.close()}
- }catch(e){status(e.message,true)}finally{uploads--;toggleBusy(busy)}
+  const result=await send('/api/admin/photo',await jpeg(bmp,1800,.88));
+  /* The gallery falls back to the full image if the thumbnail is missing. */
+  try{await send('/api/admin/photo/'+result.key.split('/').at(-1)+'/thumb',await jpeg(bmp,960,.8))}catch(e){console.warn(e)}
+  if(data.albums.includes(a)){a.pics.push([result.key,'']);changed();if(a===album())renderPhotos(a)}
+ }finally{bmp.close()}
+}
+$('photo').onchange=async e=>{
+ const input=e.target,files=[...input.files],a=album(),failed=[];input.value='';
+ if(!files.length||!a)return;
+ uploads++;toggleBusy(busy);
+ for(const [i,file] of files.entries()){
+  status('Memuat naik gambar '+(i+1)+' / '+files.length+'…');
+  try{await uploadPhoto(a,file)}catch(e){failed.push(file.name+': '+e.message)}
+ }
+ uploads--;toggleBusy(busy);
+ const added=files.length-failed.length;
+ status((added?added+' gambar ditambah. Isi penerangan dan simpan perubahan. ':'')+(failed.length?'Gagal: '+failed.join(' · '):''),failed.length>0);
 };
 save.onclick=async()=>{
  if(!dirty||busy||uploads)return;

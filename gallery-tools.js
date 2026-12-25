@@ -6,7 +6,7 @@
    if(!a?.pics[i])return;
    const issue=++turnId,[src,alt]=a.pics[i],url=new URL(location.href);
    url.search='';url.hash='foto='+encodeURIComponent(a.id)+'/'+(i+1);shareURL=url.href;
-   shareFile=null;focusBack=trigger;get('share-feedback').textContent='';get('share-thumb').src=src+'.webp';get('share-thumb').alt=alt;
+   shareFile=null;focusBack=trigger;get('share-feedback').textContent='';get('share-thumb').src=thumb(src);get('share-thumb').alt=alt;
    get('share-caption').textContent=a.title+' · Gambar '+(i+1)+' / '+a.pics.length;
    get('share-whatsapp').href='https://wa.me/?text='+encodeURIComponent(a.title+' · Gambar '+(i+1)+'\n'+shareURL);
    get('share-facebook').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(shareURL);

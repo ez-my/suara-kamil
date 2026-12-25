@@ -16,9 +16,9 @@
 <div class="pair"><label>Tarikh paparan<input id="date" maxlength="32" placeholder="Contoh: 15 Jan 2027"></label><label>Lokasi<select id="scope"><option value="dalam">Dalam sekolah</option><option value="luar">Luar sekolah</option></select></label></div>
 <label>Ringkasan<textarea id="desc" rows="3" maxlength="550"></textarea></label>
 <div class="checks"><label><input id="featured" type="checkbox"> Letak di sorotan utama</label><label><input id="isDraft" type="checkbox"> Draf (sorok daripada galeri)</label></div>
-<section><div class="pane-head"><h3>Gambar</h3><label class="upload" for="photo">+ Muat naik JPEG</label><input id="photo" type="file" accept="image/jpeg" hidden></div>
-<p class="help">Gambar pertama jadi kulit album. Pilih JPEG maksimum 8 MB; muat naik hanya gambar yang diluluskan sekolah.</p><div id="photo-list"></div></section>
+<section><div class="pane-head"><h3>Gambar</h3><button type="button" id="add-photo">+ Muat naik JPEG</button><input id="photo" type="file" accept="image/jpeg" hidden></div>
+<p class="help">Gambar pertama jadi kulit album. Setiap gambar perlu penerangan sebelum album diterbitkan. Pilih JPEG maksimum 8 MB; muat naik hanya gambar yang diluluskan sekolah.</p><div id="photo-list"></div></section>
 </div></section>
 <section id="events-pane" aria-label="Acara dalam kalendar" class="editor" hidden>
-<div class="pane-head"><h2>Acara sekolah</h2><button type="button" id="add-event">+ Acara</button></div><p class="help">Pautkan album jika ada. Maklumat dalam draf album tidak akan dipaparkan melalui pautan acara.</p><div id="event-list"></div></section>
+<div class="pane-head"><h2>Acara sekolah</h2><button type="button" id="add-event">+ Acara</button></div><p class="help">Acara tanpa tarikh atau tajuk boleh disimpan, tetapi tidak dipaparkan di kalendar. Pautkan album jika ada. Maklumat dalam draf album tidak akan dipaparkan melalui pautan acara.</p><div id="event-list"></div></section>
 </main></body></html>

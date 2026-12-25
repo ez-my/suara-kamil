@@ -6,7 +6,12 @@
   let index=0, drag=null,skipClick=false;
   const cards=picks.map((a,i)=>{
     const b=document.createElement('button');b.className='deck-card';b.type='button';b.title=a.title;b.setAttribute('aria-label',a.title);
-    const img=document.createElement('img');img.alt='';img.draggable=false;img.src=a.pics[0][0]+'.webp';if(i===0)img.fetchPriority='high';
+    const img=document.createElement('img');img.alt='';img.draggable=false;if(i===0)img.fetchPriority='high';
+    /* Shape each card like its photo so faces near the edges are not cropped. */
+    img.onload=()=>b.style.setProperty('--ratio',Math.max(.7,Math.min(2.4,img.naturalWidth/img.naturalHeight)));
+    const src=a.pics[0][0];
+    if(src.startsWith('/media/')){img.sizes='(max-width:620px) 88vw, 640px';img.srcset=thumb(src)+' 960w, '+src+'.webp 1800w'}
+    img.src=src+'.webp';
     b.append(img);b.onclick=()=>{if(skipClick)return;if(i===index)openAlbum(a.id,b);else display(i,true)};
     stack.append(b);
     const dot=document.createElement('button');dot.type='button';dot.className='dot';dot.setAttribute('aria-label',a.title);

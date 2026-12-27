@@ -31,19 +31,24 @@
   }
   function move(n,manual){display(index+n,manual)}
   const resetDrag=()=>{stack.classList.remove('dragging');stack.style.removeProperty('--drag');stack.style.removeProperty('--tilt')};
-  stage.addEventListener('pointerdown',e=>{if(picks.length<2||!e.isPrimary||e.button!==0)return;const b=e.target.closest('.front');if(!b)return;skipClick=false;drag={x:e.clientX,y:e.clientY,id:e.pointerId,grab:false}});
+  stage.addEventListener('pointerdown',e=>{if(picks.length<2||!e.isPrimary||e.button!==0)return;const b=e.target.closest('.front');if(!b)return;skipClick=false;drag={x:e.clientX,y:e.clientY,id:e.pointerId,grab:false,trail:[]}});
   stage.addEventListener('pointermove',e=>{
     if(!drag||drag.id!==e.pointerId)return;
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
     if(!drag.grab&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){
       drag.grab=true;stage.setPointerCapture(e.pointerId);stack.classList.add('dragging');
     }
+    /* Remember the last moments of the drag, so a quick flick counts even when it is short. */
+    drag.trail=[...drag.trail.filter(p=>e.timeStamp-p.t<80),{x:e.clientX,t:e.timeStamp}];
     if(drag.grab){stack.style.setProperty('--drag',Math.round(dx)+'px');stack.style.setProperty('--tilt',Math.max(-20,Math.min(20,dx/9))+'deg')}
   });
   stage.addEventListener('pointerup',e=>{
-    if(!drag)return;const {x,grab}=drag;drag=null;resetDrag();if(!grab)return;
+    if(!drag)return;const {x,grab,trail}=drag;drag=null;resetDrag();if(!grab)return;
     skipClick=true;setTimeout(()=>skipClick=false,230);
-    const dx=e.clientX-x;if(Math.abs(dx)>42)move(dx<0?1:-1,true);
+    const dx=e.clientX-x,from=trail.find(p=>e.timeStamp-p.t<80),speed=from?(e.clientX-from.x)/Math.max(1,e.timeStamp-from.t):0;
+    /* A flick decides the direction. Without one, the card has to be pulled far enough. */
+    const flick=Math.abs(speed)>.35;
+    if(flick||Math.abs(dx)>42)move((flick?speed:dx)<0?1:-1,true);
   });
   stage.addEventListener('pointercancel',()=>{drag=null;resetDrag()});
   stage.addEventListener('pointerleave',()=>{if(!drag?.grab)drag=null});

@@ -7,7 +7,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #2a8354;outline-offset:4p
 a{color:inherit}
 h1,h2,h3,p{margin:0}
 img{display:block;width:100%;object-fit:cover}
-button{transition:background .18s ease,transform .18s ease}
+button{transition:background .15s ease,color .15s ease,border-color .15s ease,transform .15s ease}
 button:active{transform:scale(.98)}
 .shell{margin-inline:auto}
 .top{border-bottom:1px solid var(--line)}
@@ -32,7 +32,7 @@ h2{font-size:clamp(2rem,4vw,3rem);line-height:1.05;letter-spacing:-.067em;margin
 }
 .pic{display:block;width:100%;position:relative;border:0;padding:0;text-align:left;overflow:hidden}
 .pic img{transition:transform .35s ease}
-.pic:hover img{transform:scale(1.045)}
+@media (hover:hover){.pic:hover img{transform:scale(1.03)}}
 .pic:focus-visible{outline-offset:-5px}
 .num{position:absolute;bottom:12px;right:12px;color:white;border-radius:99px;padding:4px 10px;font-size:.85rem;font-weight:700}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;color:var(--muted);font-size:.86rem}
@@ -72,6 +72,16 @@ dialog{width:min(840px,calc(100% - 24px));padding:0;border:0;border-radius:16px;
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+/* Albums and the share sheet settle in and leave the same way. */
+dialog,dialog::backdrop{opacity:0;transition:opacity .18s ease-out,transform .18s ease-out,overlay .18s allow-discrete,display .18s allow-discrete}
+dialog{transform:translateY(10px)}
+dialog:not([open]){pointer-events:none}
+dialog[open]{opacity:1;transform:none}
+dialog[open]::backdrop{opacity:1}
+@starting-style{
+  dialog[open]{opacity:0;transform:translateY(10px)}
+  dialog[open]::backdrop{opacity:0}
 }
 /* Phone-first, crest-led edition */
 :root{color-scheme:dark;--paper:#100a27;--ink:#fffaff;--green:#2b1c4e;--muted:#c9bfdc;--line:#4a3c69;--lime:#f8ed66;--panel:#201437;--white:#fff}
